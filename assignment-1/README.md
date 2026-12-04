@@ -39,7 +39,7 @@ The first customer arrives at $t = 0$. Since it is a single-server FIFO queue:
 1. **Average Waiting Time in Queue ($W_q$):**
    $$W_q = \frac{\text{Total Waiting Time}}{\text{Number of Customers}} = \frac{21}{8} = 2.625 \text{ minutes}$$
 
-2. **Probability that an Arriving Customer Has to Wait ($P(\text{Wait})$):**
+2. **Probability that an Arriving Customer Has to Wait (<i>P</i>(Wait)):**
    Customers 2 through 8 all waited in the queue (7 out of 8 customers):
    $$P(\text{Wait}) = \frac{7}{8} = 0.875 \quad (87.5\%)$$
 
@@ -181,7 +181,7 @@ $$
 where $f_1 \sim \text{Uniform}(2, 6)$ and $f_2 \sim \text{Exp}(\text{mean} = 10)$.
 
 1. **Select component using $U(4) = 0.85$:**  
-   Since $0.85 > 0.65$, the ticket is a **complex issue** ($\text{Exp}(\text{mean} = 10)$).
+   Since $0.85 > 0.65$, the ticket is a **complex issue** (Exp(mean = 10)).
 
 2. **Generate variate using $U(5) = 0.15$:**  
    $$x = -10\ln(1 - 0.15) = -10\ln(0.85) \approx \mathbf{1.6252\text{ min}}$$
@@ -224,7 +224,7 @@ Let the two processes be $A$ and $B$ sharing a single mutex resource.
 - **Arc Weights ($W$):** $W(f) = 1$ for all $f \in F$
 - **Initial Marking ($M_0$):** $M_0 = [1, 0, 1, 0, 1]^T$ (both processes idle, mutex available)
 
-**Incidence Matrix $A$** ($A_{ij} = W(t_j, P_i) - W(P_i, t_j)$):
+**Incidence Matrix $A$** (<i>A<sub>ij</sub></i> = <i>W</i>(<i>t<sub>j</sub></i>, <i>P<sub>i</sub></i>) &minus; <i>W</i>(<i>P<sub>i</sub></i>, <i>t<sub>j</sub></i>)):
 
 $$
 A = \begin{pmatrix}
@@ -271,7 +271,7 @@ Therefore, $M(P_2) = 1$ and $M(P_4) = 1$ can never hold at the same time—both 
 
 A Deterministic Finite Automaton (DFA) has to represent the *entire global state* of a system explicitly. If you model $n$ concurrent processes, each with $k$ local states, the combined DFA needs to take their Cartesian product, resulting in up to $k^n$ states to capture every possible interleaving. As $n$ grows, the DFA blows up exponentially.
 
-A Petri net avoids this structural blow-up by keeping state distributed across tokens in local places. Adding another concurrent process only adds its own local places and transitions, so the size of the Petri net model grows linearly ($O(n \cdot k)$) rather than exponentially.
+A Petri net avoids this structural blow-up by keeping state distributed across tokens in local places. Adding another concurrent process only adds its own local places and transitions, so the size of the Petri net model grows linearly (<i>O</i>(<i>n</i> &middot; <i>k</i>)) rather than exponentially.
 
 ---
 
@@ -330,4 +330,4 @@ The confidence interval half-width scales as $h \propto \frac{1}{\sqrt{n}}$. Bec
   Classical PERT calculates expected project completion time by adding up the *mean* durations along the single deterministic critical path. When multiple parallel paths merge into an activity, the actual time to reach that milestone is the *maximum* of the incoming path durations. Because $E[\max(X_1, X_2)] \ge \max(E[X_1], E[X_2])$, non-critical paths that occasionally run long and become critical are ignored, causing PERT to systematically **underestimate** the true expected project duration. Monte Carlo simulation samples random durations for *every* activity in each run and finds the actual longest path per run, naturally capturing path-switching and eliminating merge-event bias.
 
 - **CRN with Dedicated, Synchronised Streams:**  
-  When comparing two $(s, S)$ inventory policies, Common Random Numbers (CRN) introduces positive correlation ($\text{Cov}(X_1, X_2) > 0$) so that $\text{Var}(X_1 - X_2) = \text{Var}(X_1) + \text{Var}(X_2) - 2\text{Cov}(X_1, X_2)$ decreases. If both policies share a single RNG stream, one policy might trigger an extra order and consume an extra random number for lead time—shifting all future random draws out of alignment and destroying the correlation. Using dedicated, synchronised streams (e.g., Stream 1 strictly for daily demand, Stream 2 strictly for lead times) ensures both policies experience the exact same external events in lockstep.
+  When comparing two $(s, S)$ inventory policies, Common Random Numbers (CRN) introduces positive correlation (Cov(<i>X</i><sub>1</sub>, <i>X</i><sub>2</sub>) &gt; 0) so that $\text{Var}(X_1 - X_2) = \text{Var}(X_1) + \text{Var}(X_2) - 2\text{Cov}(X_1, X_2)$ decreases. If both policies share a single RNG stream, one policy might trigger an extra order and consume an extra random number for lead time—shifting all future random draws out of alignment and destroying the correlation. Using dedicated, synchronised streams (e.g., Stream 1 strictly for daily demand, Stream 2 strictly for lead times) ensures both policies experience the exact same external events in lockstep.
