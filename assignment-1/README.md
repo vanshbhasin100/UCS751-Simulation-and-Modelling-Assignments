@@ -195,8 +195,8 @@ Target PDF: $f(x) = 3x^2$ on $[0, 1]$; Proposal PDF: $g(x) = 1$ on $[0, 1]$.
 Let the two processes be $A$ and $B$ sharing a single mutex resource.
 
 **Formal 5-tuple $\text{PN} = (P, T, F, W, M_0)$:**
-- **Places ($P$):** $\{P_1\text{ (A\_idle)},\; P_2\text{ (A\_CS)},\; P_3\text{ (B\_idle)},\; P_4\text{ (B\_CS)},\; P_5\text{ (mutex)}\}$
-- **Transitions ($T$):** $\{t_1\text{ (A\_enter)},\; t_2\text{ (A\_exit)},\; t_3\text{ (B\_enter)},\; t_4\text{ (B\_exit)}\}$
+- **Places ($P$):** $P_1$ (`A_idle`), $P_2$ (`A_CS`), $P_3$ (`B_idle`), $P_4$ (`B_CS`), $P_5$ (`mutex`)
+- **Transitions ($T$):** $t_1$ (`A_enter`), $t_2$ (`A_exit`), $t_3$ (`B_enter`), $t_4$ (`B_exit`)
 - **Arcs ($F$):**
   - $t_1$: $(P_1, t_1), (P_5, t_1), (t_1, P_2)$
   - $t_2$: $(P_2, t_2), (t_2, P_1), (t_2, P_5)$
@@ -206,28 +206,44 @@ Let the two processes be $A$ and $B$ sharing a single mutex resource.
 - **Initial Marking ($M_0$):** $M_0 = [1, 0, 1, 0, 1]^T$ (both processes idle, mutex available)
 
 **Incidence Matrix $A$** ($A_{ij} = W(t_j, P_i) - W(P_i, t_j)$):
-$$A = \begin{pmatrix}
+
+$$
+A = \begin{pmatrix}
 -1 & 1 & 0 & 0 \\
 1 & -1 & 0 & 0 \\
 0 & 0 & -1 & 1 \\
 0 & 0 & 1 & -1 \\
 -1 & 1 & -1 & 1
-\end{pmatrix}$$
-*(Rows: $P_1, P_2, P_3, P_4, P_5$; Columns: $t_1, t_2, t_3, t_4$)*
+\end{pmatrix}
+$$
+
+Rows: $P_1, P_2, P_3, P_4, P_5$; Columns: $t_1, t_2, t_3, t_4$.
 
 **Mutual Exclusion Proof via Place Invariant:**  
 Consider the vector $y = [0, 1, 0, 1, 1]^T$. Checking $y^T A$:
-$$y^T A = \begin{bmatrix} 0 & 1 & 0 & 1 & 1 \end{bmatrix} \begin{pmatrix}
+
+$$
+y^T A = \begin{bmatrix} 0 & 1 & 0 & 1 & 1 \end{bmatrix} \begin{pmatrix}
 -1 & 1 & 0 & 0 \\
 1 & -1 & 0 & 0 \\
 0 & 0 & -1 & 1 \\
 0 & 0 & 1 & -1 \\
 -1 & 1 & -1 & 1
-\end{pmatrix} = \begin{bmatrix} 0 & 0 & 0 & 0 \end{bmatrix}$$
+\end{pmatrix} = \begin{bmatrix} 0 & 0 & 0 & 0 \end{bmatrix}
+$$
+
 Since $y^T A = \mathbf{0}^T$, $y$ is a place invariant, meaning $y^T M = y^T M_0$ for every reachable marking $M$:
-$$M(P_2) + M(P_4) + M(P_5) = 0 + 0 + 1 = 1$$
+
+$$
+M(P_2) + M(P_4) + M(P_5) = 0 + 0 + 1 = 1
+$$
+
 Because token counts are non-negative integers ($M(P_i) \ge 0$), we always have:
-$$M(P_2) + M(P_4) \le 1$$
+
+$$
+M(P_2) + M(P_4) \le 1
+$$
+
 Therefore, $M(P_2) = 1$ and $M(P_4) = 1$ can never hold at the same time—both processes cannot occupy their critical sections simultaneously.
 
 ---
@@ -249,7 +265,7 @@ Update rule: $s(i, t+1) = s(i-1, t) \oplus s(i+1, t)$ with periodic boundaries o
 - **$t = 2$:** `[0, 0, 1, 0, 0, 0, 1, 0, 0]`
 - **$t = 3$:** `[0, 1, 0, 1, 0, 1, 0, 1, 0]`
 
-*(At $t=2$, cell 4 has $1 \oplus 1 = 0$; at $t=3$, cells 1, 3, 5, 7 each see one `1` and one `0` neighbor.)*
+Note: At $t = 2$, cell 4 has $1 \oplus 1 = 0$; at $t = 3$, cells 1, 3, 5, 7 each see one `1` and one `0` neighbor.
 
 **Why Synchronous Updates Require Double-Buffering:**  
 In a synchronous CA, every cell at step $t+1$ must be computed strictly from the state of its neighbors at step $t$. If you update a single array in-place (say, left to right), cell $i$ gets overwritten with its new $t+1$ value before cell $i+1$ has a chance to read it. Cell $i+1$ would then mix $t+1$ (left) and $t$ (right) values, breaking synchronous semantics and distorting the pattern. Using two separate arrays (`current` for reading, `next` for writing) keeps the $t$ snapshot intact until every cell is updated.
