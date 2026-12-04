@@ -13,12 +13,12 @@
 ### a) Hand-Simulation Table
 
 The first customer arrives at $t = 0$. Since it is a single-server FIFO queue:
-- $\text{Arrival Time}_i = \text{Arrival Time}_{i-1} + \text{IAT}_i$
-- $\text{Service Start}_i = \max(\text{Arrival Time}_i, \text{Service End}_{i-1})$
-- $\text{Service End}_i = \text{Service Start}_i + \text{Service Time}_i$
-- $\text{Waiting Time}_i = \text{Service Start}_i - \text{Arrival Time}_i$
-- $\text{Time in System}_i = \text{Service End}_i - \text{Arrival Time}_i$
-- $\text{Server Idle Time}_i = \max(0, \text{Arrival Time}_i - \text{Service End}_{i-1})$ (0 for Customer 1)
+- Arrival Time<sub><i>i</i></sub> = Arrival Time<sub><i>i</i>&minus;1</sub> + IAT<sub><i>i</i></sub>
+- Service Start<sub><i>i</i></sub> = max(Arrival Time<sub><i>i</i></sub>, Service End<sub><i>i</i>&minus;1</sub>)
+- Service End<sub><i>i</i></sub> = Service Start<sub><i>i</i></sub> + Service Time<sub><i>i</i></sub>
+- Waiting Time<sub><i>i</i></sub> = Service Start<sub><i>i</i></sub> &minus; Arrival Time<sub><i>i</i></sub>
+- Time in System<sub><i>i</i></sub> = Service End<sub><i>i</i></sub> &minus; Arrival Time<sub><i>i</i></sub>
+- Server Idle Time<sub><i>i</i></sub> = max(0, Arrival Time<sub><i>i</i></sub> &minus; Service End<sub><i>i</i>&minus;1</sub>) (0 for Customer 1)
 
 | Customer | Inter-arrival Time (min) | Arrival Time | Service Time (min) | Service Start Time | Service End Time | Waiting Time in Queue | Time in System | Server Idle Time |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -57,7 +57,11 @@ The first customer arrives at $t = 0$. Since it is a single-server FIFO queue:
 In a discrete-event simulation, the queue length $L_q(t)$ is a continuous-time step function that changes only when an arrival or departure happens, and stays constant in between. 
 
 If we just took a simple average of the queue length recorded at each event, every event would carry the same weight regardless of how long the system actually stayed in that state. For example, a queue of 5 customers that lasts for 0.1 minutes would count just as much as an empty queue that lasts for 10 minutes, which skews the result. Computing the time-weighted average integrates the area under the queue-length curve and divides by the total simulation time $T$:
-$$\bar{L}_q = \frac{1}{T} \int_0^T L_q(t)\,dt = \frac{\sum_{k} L_q(t_k)\,\Delta t_k}{T}$$
+
+$$
+\bar{L}_q = \frac{1}{T} \int_0^T L_q(t)\,dt = \frac{\sum_{k} L_q(t_k)\,\Delta t_k}{T}
+$$
+
 This gives the true expected number of customers waiting in the queue at any random point in time.
 
 ---
@@ -132,7 +136,11 @@ Since $D = 0.5625 < D_{0.05, 5} = 0.565$, we **fail to reject $H_0$** at the $\a
 One-dimensional tests like KS or Chi-Square only check whether the individual numbers cover $[0, 1]$ evenly—they do not check for serial correlation between consecutive values $(R_i, R_{i+1}, R_{i+2})$. An LCG can look completely uniform in 1D while having strong linear dependencies across successive draws.
 
 A well-known example is IBM's **RANDU** generator: $X_{n+1} = 65539 X_n \bmod 2^{31}$. Because $65539 = 2^{16} + 3$, any three consecutive outputs satisfy the linear relation:
-$$X_{n+2} - 6X_{n+1} + 9X_n \equiv 0 \pmod{2^{31}}$$
+
+$$
+X_{n+2} - 6X_{n+1} + 9X_n \equiv 0 \pmod{2^{31}}
+$$
+
 When triplets $(R_n, R_{n+1}, R_{n+2})$ are plotted in 3D space, every single point lands on one of just **15 parallel 2D hyperplanes**, leaving huge empty voids in the unit cube. Any 3D Monte Carlo simulation using RANDU produces badly biased results despite passing basic 1D uniformity tests.
 
 ---
@@ -144,9 +152,16 @@ Given $U = \{0.20, 0.75, 0.40, 0.85, 0.15\}$.
 ### a) Inverse Transform Method (Exponential, $\lambda = 0.2\text{ min}^{-1}$)
 
 The CDF of $\text{Exp}(\lambda)$ is:
-$$F(x) = 1 - e^{-\lambda x}, \quad x \ge 0$$
+
+$$
+F(x) = 1 - e^{-\lambda x}, \quad x \ge 0
+$$
+
 Setting $U = F(x)$ and solving for $x$:
-$$U = 1 - e^{-\lambda x} \implies e^{-\lambda x} = 1 - U \implies x = -\frac{1}{\lambda}\ln(1 - U) = -5\ln(1 - U)$$
+
+$$
+U = 1 - e^{-\lambda x} \implies e^{-\lambda x} = 1 - U \implies x = -\frac{1}{\lambda}\ln(1 - U) = -5\ln(1 - U)
+$$
 
 Using $U(1), U(2), U(3)$:
 - $U(1) = 0.20 \implies x_1 = -5\ln(1 - 0.20) = -5\ln(0.80) \approx \mathbf{1.1157\text{ min}}$
@@ -158,7 +173,11 @@ Using $U(1), U(2), U(3)$:
 ### b) Composition Method
 
 The resolution time follows the mixture distribution:
-$$f(x) = 0.65\,f_1(x) + 0.35\,f_2(x)$$
+
+$$
+f(x) = 0.65\,f_1(x) + 0.35\,f_2(x)
+$$
+
 where $f_1 \sim \text{Uniform}(2, 6)$ and $f_2 \sim \text{Exp}(\text{mean} = 10)$.
 
 1. **Select component using $U(4) = 0.85$:**  
@@ -277,7 +296,11 @@ In a synchronous CA, every cell at step $t+1$ must be computed strictly from the
 ### a) Run-Length & Precision
 
 Given pilot run $n_0 = 40$, $\bar{X} = ₹3,450$, $s = ₹620$, $z_{0.975} = 1.96$, and desired half-width $h = ₹80$:
-$$n \ge \left(\frac{z_{\alpha/2} \cdot s}{h}\right)^2 = \left(\frac{1.96 \times 620}{80}\right)^2 = (15.19)^2 = 230.7361$$
+
+$$
+n \ge \left(\frac{z_{\alpha/2} \cdot s}{h}\right)^2 = \left(\frac{1.96 \times 620}{80}\right)^2 = (15.19)^2 = 230.7361
+$$
+
 Rounding up, we need **$n = 231$ total simulation runs**.
 
 **The Square-Root Law:**  
